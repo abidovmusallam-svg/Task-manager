@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Smart Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="icon.png" type="image/x-icon">
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem("taskflow_theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light")
+        } catch (e) { }
+    </script>
+</head>
+
+<body>
+    <div id="loader">
+        <div class="ld-card">
+            <div class="ld-top"><b>Today</b><small>3 tasks</small></div>
+            <div class="ld-row"><i></i><span style="width:100%"></span></div>
+            <div class="ld-row"><i></i><span style="width:72%"></span></div>
+            <div class="ld-row"><i></i><span style="width:86%"></span></div>
+        </div>
+        <div class="ld-name">TaskFlow</div>
+        <div>
+            <div class="ld-meta"><span id="ldMsg">Loading your tasks</span><b><span id="ldNum">0</span>%</b></div>
+            <div class="ld-bar"><span id="ldBar"></span></div>
+        </div>
+    </div>
+
+    <section id="loginPage" class="hidden">
+        <div class="login-visual">
+            <div class="brand"><span class="brand-mark"><i class="fa-solid fa-layer-group"></i></span>TaskFlow</div>
+            <div class="visual-copy">
+                <h1>Make every day<br>more productive.</h1>
+                <p>Bring your tasks, plans, and priorities together in one simple workspace. Focus on what matters and
+                    make progress every day.</p>
+            </div>
+            <div class="visual-foot">© 2026 TaskFlow. Stay focused, keep moving.</div>
+        </div>
+        <div class="login-panel">
+            <button class="icon-btn theme-toggle theme-float" type="button" title="Switch theme"><i
+                    class="fa-solid fa-moon"></i></button>
+            <form class="login-box" id="loginForm">
+                <h2>Welcome back</h2>
+                <p class="login-sub">Sign in to continue to your workspace.</p>
+                <div class="field">
+                    <label for="loginEmail">Email address</label>
+                    <div class="input-wrap"><i class="fa-regular fa-envelope"></i><input id="loginEmail" type="email"
+                            placeholder="you@example.com" required autocomplete="username"></div>
+                </div>
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-wrap password-wrap"><i class="fa-solid fa-lock"></i><input id="loginPassword"
+                            type="password" placeholder="Enter your password" required
+                            autocomplete="current-password"><button class="toggle-password" type="button"
+                            id="togglePassword" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                </div>
+                <button class="primary-btn login-submit" type="submit">Sign in <i class="fa-solid fa-arrow-right"
+                        style="margin-left:7px"></i></button>
+                <p class="login-error" id="loginError" role="alert"></p>
+                <div class="or-line"><span>or</span></div>
+                <button class="guest-btn" type="button" id="guestBtn"><i class="fa-regular fa-user"
+                        style="margin-right:8px"></i>Continue as guest</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="appPage" class="hidden">
+        <div class="app">
+            <aside class="sidebar">
+                <div class="side-brand"><span class="brand-mark"><i class="fa-solid fa-layer-group"></i></span>TaskFlow
+                </div>
+                <div class="side-section">MENU</div>
+                <nav class="nav-list">
+                    <button class="nav-item active" data-nav="Dashboard"><i
+                            class="fa-solid fa-grip"></i>Dashboard</button>
+                    <button class="nav-item" data-nav="My Tasks"><i class="fa-regular fa-square-check"></i>My Tasks
+                        <small id="sideTotal">0</small></button>
+                    <button class="nav-item" data-nav="Today"><i class="fa-solid fa-sun"></i>Today <small
+                            id="sideToday">0</small></button>
+                    <button class="nav-item" data-nav="Not Completed"><i class="fa-regular fa-hourglass-half"></i>Not
+                        Completed <small id="sidePending">0</small></button>
+                    <button class="nav-item" data-nav="Upcoming"><i class="fa-regular fa-calendar"></i>Upcoming <small
+                            id="sideUpcoming">0</small></button>
+                    <button class="nav-item" data-nav="Completed"><i class="fa-regular fa-circle-check"></i>Completed
+                        <small id="sideCompleted">0</small></button>
+                </nav>
+                <div class="categories">
+                    <div class="side-section category-head">CATEGORIES <button id="addCategory" title="Add task"><i
+                                class="fa-solid fa-plus"></i></button></div>
+                    <div class="cat-list" id="categoryList"></div>
+                </div>
+                <div class="profile">
+                    <div class="avatar" id="profileAvatar">AM</div>
+                    <div class="profile-info"><b id="profileName">Alex Morgan</b><small id="profileEmail"></small></div>
+                    <button class="logout" id="logoutBtn" title="Log out"><i
+                            class="fa-solid fa-arrow-right-from-bracket"></i></button>
+                </div>
+            </aside>
+
+            <main class="main">
+                <header class="topbar">
+                    <div class="welcome">
+                        <h1 id="greeting">Good morning, Alex!</h1>
+                        <p id="welcomeText">Stay focused — your tasks are waiting.</p>
+                    </div>
+                    <div class="top-actions">
+                        <label class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="searchInput"
+                                type="search" placeholder="Search tasks..."></label>
+                        <button class="icon-btn theme-toggle" id="themeBtn" title="Switch theme"><i
+                                class="fa-solid fa-moon"></i></button>
+                        <button class="icon-btn" id="notificationBtn" title="Notifications"><i
+                                class="fa-regular fa-bell"></i><span class="ping"></span></button>
+                        <div class="avatar" id="topAvatar">AM</div>
+                        <button class="primary-btn new-task" id="openCreate"><i class="fa-solid fa-plus"></i>Create New
+                            Task</button>
+                    </div>
+                </header>
+
+                <div id="dashView">
+                    <section class="stats">
+                        <article class="stat" data-stat="all">
+                            <div class="stat-top"><span>Total Tasks</span><i
+                                    class="fa-solid fa-layer-group stat-icon purple"></i></div>
+                            <div class="stat-bottom"><strong id="totalCount">0</strong><span class="trend">All
+                                    tasks</span></div>
+                        </article>
+                        <article class="stat" data-stat="done">
+                            <div class="stat-top"><span>Completed Tasks</span><i
+                                    class="fa-solid fa-circle-check stat-icon green"></i></div>
+                            <div class="stat-bottom"><strong id="completedCount">0</strong><span
+                                    class="trend">Finished</span></div>
+                        </article>
+                        <article class="stat" data-stat="progress">
+                            <div class="stat-top"><span>In Progress</span><i
+                                    class="fa-solid fa-clock stat-icon blue"></i></div>
+                            <div class="stat-bottom"><strong id="progressCount">0</strong><span class="trend">Active
+                                    work</span></div>
+                        </article>
+                        <article class="stat" data-stat="overdue">
+                            <div class="stat-top"><span>Overdue Tasks</span><i
+                                    class="fa-solid fa-circle-exclamation stat-icon red"></i></div>
+                            <div class="stat-bottom"><strong id="overdueCount">0</strong><span class="trend down">Needs
+                                    attention</span></div>
+                        </article>
+                    </section>
+                    <div class="dash">
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h2>Coming up</h2><button class="link-btn" data-go="My Tasks">View all</button>
+                            </div>
+                            <div id="dashList"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h2>Progress by category</h2>
+                            </div>
+                            <div id="dashCats"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="task-toolbar" id="taskToolbar">
+                    <div class="toolbar-top">
+                        <h2 class="toolbar-title" id="listTitle">All Tasks <span class="count-pill"
+                                id="visibleCount">0</span></h2>
+                        <div class="view-switch">
+                            <button data-view="list"><i class="fa-solid fa-list"></i> List</button>
+                            <button data-view="grid" class="active"><i class="fa-solid fa-grip"></i> Grid</button>
+                            <button data-view="kanban"><i class="fa-solid fa-table-columns"></i> Kanban</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <input id="filterKeyword" type="search" placeholder="Filter by keyword...">
+                        <select id="filterCategory">
+                            <option value="">All Categories</option>
+                            <option>Work</option>
+                            <option>Personal</option>
+                            <option>Education</option>
+                            <option>Health</option>
+                            <option>Projects</option>
+                            <option>Other</option>
+                        </select>
+                        <select id="filterPriority">
+                            <option value="">All Priorities</option>
+                            <option>High</option>
+                            <option>Medium</option>
+                            <option>Low</option>
+                        </select>
+                        <select id="filterStatus">
+                            <option value="">All Statuses</option>
+                            <option>To Do</option>
+                            <option>In Progress</option>
+                            <option>Completed</option>
+                            <option>Not Completed</option>
+                            <option>Overdue</option>
+                        </select>
+                        <select id="sortTasks">
+                            <option value="dateAsc">Sort: Due Date (Earliest)</option>
+                            <option value="dateDesc">Due Date (Latest)</option>
+                            <option value="priority">Priority</option>
+                            <option value="title">Task Name</option>
+                        </select>
+                    </div>
+                </section>
+
+                <section id="tasksContainer" class="tasks-grid" aria-live="polite"></section>
+                <section id="kanbanContainer" class="kanban hidden"></section>
+            </main>
+        </div>
+    </section>
+
+    <div class="modal-backdrop" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal">
+            <div class="modal-head">
+                <div>
+                    <h2 id="modalTitle">Create New Task</h2>
+                    <p>Add details and keep your work organized.</p>
+                </div><button class="close-modal" id="closeModal" type="button"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="taskForm">
+                <div class="form-grid">
+                    <div class="form-field full"><label for="taskTitle">Task title *</label><input id="taskTitle"
+                            maxlength="100" placeholder="e.g. Finish website design" required></div>
+                    <div class="form-field full"><label for="taskDescription">Description</label><textarea
+                            id="taskDescription" rows="3" placeholder="Add a short description..."></textarea></div>
+                    <div class="form-field"><label for="taskCategory">Category</label><select id="taskCategory">
+                            <option>Work</option>
+                            <option>Personal</option>
+                            <option>Education</option>
+                            <option>Health</option>
+                            <option>Projects</option>
+                            <option>Other</option>
+                        </select></div>
+                    <div class="form-field"><label for="taskPriority">Priority</label><select id="taskPriority">
+                            <option>Low</option>
+                            <option selected>Medium</option>
+                            <option>High</option>
+                        </select></div>
+                    <div class="form-field"><label for="taskDate">Due date *</label><input id="taskDate" type="date"
+                            required></div>
+                    <div class="form-field"><label for="taskStatus">Status</label><select id="taskStatus">
+                            <option>To Do</option>
+                            <option>In Progress</option>
+                            <option>Completed</option>
+                        </select></div>
+                </div>
+                <div class="modal-foot"><button class="secondary-btn" type="button"
+                        id="cancelModal">Cancel</button><button class="primary-btn" type="submit" id="saveTaskBtn"><i
+                            class="fa-solid fa-plus"></i> Save Task</button></div>
+            </form>
+        </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="main.js"></script>
+</body>
+
+</html>
